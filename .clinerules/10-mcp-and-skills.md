@@ -96,7 +96,7 @@ BSL внутри базы), `get_metadata` (состав и структура �
 | Роли, СКД, макеты, XDTO, подсистемы | `role-*`, `skd-*`, `mxl-*`, `xdto-*`, `subsystem-*` |
 | Расширения и внешние обработки | `cfe-*`, `epf-*`, `erf-*`, `1c-cfe-*` |
 | Веб-публикация и тесты в браузере | `web-publish`, `web-test`, `web-info` |
-| Gherkin и Vanessa Automation (авторство сценария) | `va-scenario-generator`, `Vanessa_for_AI`, `1c-vanessa-steps`; прогон - не скилл, а `scripts\vanessa-run.ps1` |
+| Gherkin и Vanessa Automation (авторство сценария) | `va-scenario-generator`, `Vanessa_for_AI`, `1c-vanessa-steps`; прогон - не скилл, а `scripts\vanessa-run.ps1`; шаблон и таблица шагов - `docs\08-vanessa-quickstart.md` |
 | Валидация результата без платформы | `1c-bsl-validate`, `1c-code-review`, `*-validate` |
 | Стандарты BSL и строгая типизация | правило `skills-vendor\cursor-1c-skills\rules\1c-coding-standards.mdc` |
 

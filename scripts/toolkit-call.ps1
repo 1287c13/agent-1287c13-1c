@@ -39,6 +39,19 @@ catch {
 	$resp = $_.Exception.Response
 	$code = if ($resp) { [int]$resp.StatusCode } else { -1 }
 	$text = $_.Exception.Message
+	# Тело отказа несет причину ("Операция запрещена: ..."), поэтому читаем его:
+	# без этого 403 выглядит одинаково для любого запрета.
+	try {
+		if ($resp -and $resp.GetResponseStream) {
+			$reader = New-Object System.IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+			$body = $reader.ReadToEnd()
+			$reader.Close()
+			if ($body) { $text = $body }
+		}
+		elseif ($_.ErrorDetails -and $_.ErrorDetails.Message) {
+			$text = $_.ErrorDetails.Message
+		}
+	} catch { }
 }
 
 $ok = $false
