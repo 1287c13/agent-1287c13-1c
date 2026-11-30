@@ -12,6 +12,7 @@
 # не регистрирует. Тело отправляется БАЙТАМИ UTF-8: Invoke-WebRequest со строкой в
 # -Body кодирует ASCII, и кириллица уходит в "???????" (см. .clinerules\40-lessons.md, п.3).
 $ErrorActionPreference = 'Stop'
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $uri = "http://127.0.0.1:$Port/api/$Tool"
 
 function Read-Utf8([string]$path) {
@@ -54,11 +55,27 @@ catch {
 	} catch { }
 }
 
-$ok = $false
-try { $ok = ($text | ConvertFrom-Json).success -eq $true } catch { $ok = $false }
+$parsed = $null
+try { $parsed = $text | ConvertFrom-Json } catch { $parsed = $null }
+$ok = ($parsed -and $parsed.success -eq $true)
+
+# Причина отказа печатается ВСЕГДА, в том числе с -Out: иначе агент видит только
+# "success=false", а текст ошибки лежит в файле, который он не открыл.
+# Тело отказа - поле error (запрет записи, неверный реквизит), поле data (ошибка BSL)
+# либо не-JSON строка (404, обрыв соединения).
+$reason = ''
+if (-not $ok) {
+	if ($parsed -and $parsed.error) { $reason = [string]$parsed.error }
+	elseif ($parsed -and $parsed.data) { $reason = [string]$parsed.data }
+	else { $reason = [string]$text }
+	$reason = ($reason -replace '\s+', ' ').Trim()
+	if ($reason.Length -gt 700) { $reason = $reason.Substring(0, 700) + ' ...' }
+}
+
 if ($Out -ne '') {
 	[IO.File]::WriteAllText($Out, $text, (New-Object System.Text.UTF8Encoding($false)))
 	Write-Output ("http=" + $code + " success=" + $ok + " -> " + $Out)
+	if (-not $ok) { Write-Output ("ОТКАЗ: " + $reason) }
 }
 else {
 	Write-Output ("http=" + $code + " success=" + $ok)

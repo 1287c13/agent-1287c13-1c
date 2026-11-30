@@ -20,7 +20,7 @@
 | `va-ai-autotests` (shevchenko-dl) | 1 | `va-scenario-generator` |
 | `1c-mcp-toolkit` (ROCTUP) | 2 | `calling-1c-rest-api-via-curl`, `composing-1c-queries` |
 | `product-analyst` | 1 | `product-analyst` |
-| `skills-harness` (свой) | 1 | `vanessa-live-run` - инварианты прогона, добытые на этом харнессе |
+| `skills-harness` (свой) | 1 | `vanessa-live-run` - слои и их подъем, предпосылки прогона, имена элементов формы, обязательные реквизиты, цена итерации |
 
 Порядок применения - в `scripts\install-vendor-skills.ps1`. Поздний источник
 перекрывает ранний при совпадении имени каталога; cursor-набор идёт последним.
@@ -74,7 +74,7 @@ Gherkin-тест и запусти его в базе» закрываются �
 | `vanessa-feature-authoring` | каталог шагов, условные блоки, переменные, окна и ожидания, негативные сообщения, диагностика, UI-подтверждения |
 | `vanessa-project-bootstrap` | чеклист подъёма Vanessa-проекта (`bootstrap-checklist.md`) |
 | `1c-vanessa-steps` | библиотека шагов с индексом: `steps-library.json`, `indexer.py`, `search_steps.py`, `validate.py`, `semantic_matcher.py` - поиск и валидация шагов по каталогу, а не по памяти |
-| `vanessa-live-run` (свой) | прогон в живой базе: поле по типу реквизита, пустая табличная часть, формат числа в проверке, `-FreeToolkit`/`-ContinueOnError`/`-KillStale`, разбор `status.txt`/jUnit/лога |
+| `vanessa-live-run` (свой) | прогон в живой базе: подъем слоев, если инструмент молчит, предпосылки прогона, поле по типу реквизита, имена элементов из `Form.xml`, пустая табличная часть, обязательный реквизит, которого форма не подставила, порядок зависимых полей, формат `.feature` и валидатор, `-NoWait`/`-FreeToolkit`/`-ContinueOnError`/`-KillStale`, чтение вывода toolkit, разбор `status.txt`/jUnit/лога |
 
 Благодаря `1c-vanessa-steps` шаги сценария берутся из JSON-каталога и проверяются
 скриптом, а не сочиняются. Это ровно тот случай, когда скилл заменяет

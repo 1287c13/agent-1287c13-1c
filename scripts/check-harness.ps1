@@ -14,7 +14,8 @@
     - каталог результатов анализа (analysis) и последний разбор;
     - внешнюю интеграцию: файлы слоя, настройки, состояние очереди задач;
     - git: незакоммиченные изменения и неотправленные коммиты (origin);
-    - развёрнутость вендорских репозиториев (skills-vendor).
+    - развёрнутость вендорских репозиториев (skills-vendor);
+    - сборку своих скиллов (skills-harness -> .cline\skills) без расхождений.
 
   Пробы живости - порт 8015 демона индекса, порт 6003 встроенного сервера
   1C MCP Toolkit и занятость клиентских сеансов 1С - выполняются ТОЛЬКО с ключом
@@ -342,6 +343,26 @@ if (Test-Path $vendorDir) {
     }
 }
 else { Bad 'нет каталога skills-vendor - выполните scripts\install-vendor-repos.ps1' }
+
+# Свои скиллы: источник в skills-harness\ (в git), рабочая копия в .cline\skills.
+# Сборка устаревает молча: правка источника без install-vendor-skills.ps1 не видна
+# Cline, и агент читает старый текст скилла, то есть работает по устаревшим правилам.
+$ownSkillsSrc = Join-Path $Root 'skills-harness'
+if (Test-Path $ownSkillsSrc) {
+    $staleSkills = @()
+    foreach ($sd in @(Get-ChildItem $ownSkillsSrc -Directory -ErrorAction SilentlyContinue)) {
+        $srcSkill = Join-Path $sd.FullName 'SKILL.md'
+        if (-not (Test-Path $srcSkill)) { continue }
+        $dstSkill = Join-Path (Join-Path (Join-Path $Root '.cline') 'skills') (Join-Path $sd.Name 'SKILL.md')
+        if (-not (Test-Path $dstSkill)) { $staleSkills += "$($sd.Name) (нет в .cline\skills)"; continue }
+        if ((Get-FileHash $srcSkill -Algorithm SHA256).Hash -ne (Get-FileHash $dstSkill -Algorithm SHA256).Hash) {
+            $staleSkills += $sd.Name
+        }
+    }
+    if ($staleSkills.Count -eq 0) { Ok 'свои скиллы (skills-harness) собраны в .cline\skills без расхождений' }
+    else { Warn ("свои скиллы не пересобраны: " + ($staleSkills -join ', ') + ' - выполните scripts\install-vendor-skills.ps1') }
+}
+else { Info 'каталога skills-harness нет - своих скиллов не заведено' }
 
 # --- 14. Внешняя интеграция (очередь задач) -----------------------------------
 Head 'Внешняя интеграция (очередь задач)'
