@@ -8,6 +8,8 @@
   <project>\.cline\skills\<skill-name>\SKILL.md — подробнее docs\05-skills.md.
 
   Скрипт копирует каталоги скиллов из skills-vendor\* в .cline\skills\.
+  Свои скиллы харнесса лежат в skills-harness\ (в git) и идут последним
+  источником карты: они перекрывают вендорский скилл с тем же именем каталога.
   Порядок источников = приоритет: последний источник перекрывает предыдущий
   при совпадении имени каталога скилла (см. docs\05-skills.md, «Источники»).
 
@@ -40,7 +42,8 @@ $sources = @(
     @{ Repo = 'va-ai-autotests';              Path = 'skill' },            # генератор Gherkin-сценариев
     @{ Repo = '1c-mcp-toolkit';               Path = 'skills' },           # навыки работы с 1C MCP Toolkit
     @{ Repo = 'product-analyst';              Path = '.' },                # SKILL.md в корне репозитория
-    @{ Repo = 'cursor-1c-skills';             Path = 'skills' }            # 120 скиллов, имена с префиксом 1c-*; ВЫИГРЫВАЕТ конфликты
+    @{ Repo = 'cursor-1c-skills';             Path = 'skills' },           # 120 скиллов, имена с префиксом 1c-*; ВЫИГРЫВАЕТ конфликты
+    @{ Repo = 'skills-harness';               Path = '.'; FromRoot = $true } # свои скиллы харнесса (в git), последний источник
 )
 
 if (-not (Test-Path $vendorDir)) {
@@ -55,7 +58,9 @@ $skipped  = 0
 $overwrote = @()
 
 foreach ($src in $sources) {
-    $srcPath = Join-Path $vendorDir (Join-Path $src.Repo $src.Path)
+    # FromRoot: источник лежит в корне проекта (свои скиллы харнесса), остальные - в skills-vendor.
+    if ($src.FromRoot) { $srcPath = Join-Path $Root (Join-Path $src.Repo $src.Path) }
+    else { $srcPath = Join-Path $vendorDir (Join-Path $src.Repo $src.Path) }
     if (-not (Test-Path $srcPath)) {
         Write-Warning "Пропуск источника (нет каталога): $srcPath"
         continue

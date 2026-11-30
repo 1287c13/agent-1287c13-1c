@@ -7,7 +7,7 @@
 
 1. **Контракт.** `START.md`, `AGENTS.md`, `.clinerules/*` - задают единый формат
    задачи, обязательную преамбулу, запрет на выдумывание и обязательную проверку.
-2. **Возможности.** Три MCP-сервера (`.cline/mcp/`) и 206 скиллов
+2. **Возможности.** Три MCP-сервера (`.cline/mcp/`) и 207 скиллов
    (`.cline/skills/`) от шести вендоров.
 3. **Эксплуатация.** Скрипты установки, запуска и диагностики (`scripts/`).
 4. **Внешняя интеграция.** Очередь задач на сервере и каналы доставки: отправитель ставит
@@ -85,7 +85,7 @@ Cline (VS Code)
 │   │   ├── code-index-mcp/        bsl-indexer.exe + home/daemon.toml
 │   │   ├── 1c-mcp-toolkit/        MCP_Toolkit.epf
 │   │   └── bsl-platform-help-context/  venv + mcp-bsl-context.exe
-│   └── skills/                    206 скиллов (собираются из skills-vendor, не в git)
+│   └── skills/                    207 скиллов (собираются из skills-vendor и skills-harness, не в git)
 ├── .v8-project.json               базы и путь к платформе 1С
 ├── analysis/                      результаты анализа агента: разборы кейсов и расследования,
 │                                  имя файла - метка времени плюс краткое имя (в git не хранятся)
@@ -100,6 +100,7 @@ Cline (VS Code)
 │                                  устройство - docs\07-external-integration.md)
 ├── scripts/                       install / start / check / publish + start-toolkit / stop-toolkit / vanessa-run / new-analysis / set-cline-mcp-path
 ├── temp/                          временные файлы задач, включая сценарии .feature (в git не хранится)
+├── skills-harness/                свои скиллы харнесса (в git): vanessa-live-run
 └── skills-vendor/                 вендорские репозитории (в git не хранятся)
 ```
 

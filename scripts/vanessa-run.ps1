@@ -77,6 +77,11 @@
 .PARAMETER NoRun
     Только собрать VAParams.json и напечатать строку запуска.
 
+.PARAMETER ContinueOnError
+    Не останавливать прогон на первой упавшей строке (ОстановкаПриВозникновенииОшибки
+    = Ложь). Нужно для диагностики: за один прогон в лог попадают все падения, а не
+    только первое. Статус прогона при этом всё равно 1.
+
 .PARAMETER FreeToolkit
     Перед прогоном погасить сеанс 1C MCP Toolkit (scripts\stop-toolkit.ps1), а после
     прогона поднять его обратно (scripts\start-toolkit.ps1). Нужно потому, что прогону
@@ -85,6 +90,12 @@
 
 .PARAMETER ToolkitPort
     Порт сеанса toolkit для -FreeToolkit (по умолчанию 6003).
+
+.PARAMETER KillStale
+    Перед прогоном снять висящие сеансы этой же базы: процессы 1cv8/1cv8c, в командной
+    строке которых встречается путь базы из .v8-project.json. Прогон, убитый по таймауту,
+    оставляет клиента, тот держит клиентскую лицензию, и следующий прогон падает на
+    "Превышено ограничение лицензии для разработчиков". Чужие базы не затрагиваются.
 
 .PARAMETER VanessaZip
     Релизный архив vanessa-automation-single*.zip для автоматического развёртывания
@@ -111,7 +122,9 @@ param(
     [int] $TimeoutSec = 1800,
     [switch] $NoWait,
     [switch] $NoRun,
+    [switch] $ContinueOnError,
     [switch] $FreeToolkit,
+    [switch] $KillStale,
     [int] $ToolkitPort = 6003,
     [string] $VanessaZip = ''
 )
@@ -191,7 +204,6 @@ if ([string]::IsNullOrWhiteSpace($Features)) { $Features = Join-Path $projectRoo
 $Features = [System.IO.Path]::GetFullPath($Features)
 if (-not (Test-Path -LiteralPath $Features)) { throw "Не найден каталог фич или файл: $Features. Сценарий под задачу кладётся в temp\features\ (единственное место временных файлов задачи)" }
 
-foreach ($f in @($statusFile, $logFile)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
 if (-not (Test-Path -LiteralPath $junitDir)) { New-Item -ItemType Directory -Path $junitDir -Force | Out-Null }
 
 # --- 3. VAParams.json --------------------------------------------------------
@@ -222,7 +234,7 @@ $json = @"
    "ВыгружатьСтатусВыполненияСценариевВФайл": "Истина",
    "ПутьКФайлуДляВыгрузкиСтатусаВыполненияСценариев": "$(JsonEscape $statusFile)",
    "ТаймаутЗапуска1С": "300",
-   "ОстановкаПриВозникновенииОшибки": "Истина",
+   "ОстановкаПриВозникновенииОшибки": "$(if ($ContinueOnError) { 'Ложь' } else { 'Истина' })",
    "ОбновлятьСтатистикуВДереве": "Ложь"
 }
 "@
@@ -265,6 +277,34 @@ Write-Host "VAParams:  $vaParams"
 Write-Host "Команда:   $v8exe $cmdLine"
 
 if ($NoRun) { exit 0 }
+
+# --- 4a. Гигиена перед запуском ----------------------------------------------
+# Холостой прогон (-NoRun) ничего не чистит: он только печатает команду.
+# Статус, лог и прошлый jUnit удаляются вместе: прогон, упавший до выгрузки статуса,
+# иначе читается по старому файлу как успешный.
+foreach ($f in @($statusFile, $logFile)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+foreach ($old in @(Get-ChildItem -LiteralPath $junitDir -Filter '*.xml' -File -ErrorAction SilentlyContinue)) {
+    Remove-Item -LiteralPath $old.FullName -Force
+}
+
+# --- 4b. Висящие сеансы этой базы (по требованию: -KillStale) ----------------
+# Прогон, убитый по таймауту, оставляет 1cv8c держать клиентскую лицензию базы, и
+# следующий прогон падает на "Превышено ограничение лицензии для разработчиков".
+# Гасятся только процессы, в командной строке которых есть путь ИМЕННО этой базы.
+if ($KillStale) {
+    $killed = @()
+    foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='1cv8.exe' OR Name='1cv8c.exe'" -ErrorAction SilentlyContinue)) {
+        if ($p.CommandLine -and $p.CommandLine.IndexOf($basePath, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+            $killed += $p.ProcessId
+        }
+    }
+    if ($killed.Count -gt 0) {
+        Write-Host ("Сняты висящие сеансы базы: PID " + ($killed -join ', ')) -ForegroundColor Yellow
+        Start-Sleep -Seconds 2
+    }
+    else { Write-Host '[=] Висящих сеансов этой базы нет' }
+}
 
 # --- 5. Запуск ---------------------------------------------------------------
 $psi = New-Object System.Diagnostics.ProcessStartInfo

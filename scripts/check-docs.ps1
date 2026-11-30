@@ -69,9 +69,16 @@ $vendorSources = @(
     @{ Repo = 'va-ai-autotests';  Path = 'skill';          Doc = 1 },
     @{ Repo = '1c-mcp-toolkit';   Path = 'skills';         Doc = 2 },
     @{ Repo = 'product-analyst';  Path = '.';              Doc = 1 },
-    @{ Repo = 'cursor-1c-skills'; Path = 'skills';         Doc = 120 }
+    @{ Repo = 'cursor-1c-skills'; Path = 'skills';         Doc = 120 },
+    @{ Repo = 'skills-harness';   Path = '.';              Doc = 1; FromRoot = $true }
 )
 $vendorDir = Join-Path $Root 'skills-vendor'
+
+# Каталог набора: свои скиллы (FromRoot) лежат в корне проекта, вендорские - в skills-vendor.
+function Get-SourceBase ([hashtable]$src) {
+    if ($src.FromRoot) { return $Root }
+    return $vendorDir
+}
 
 # Имена скиллов набора: сам путь, если в нём SKILL.md, плюс вложенные каталоги с SKILL.md.
 function Get-SkillNames ([string]$base, [string]$rel) {
@@ -86,7 +93,7 @@ function Get-SkillNames ([string]$base, [string]$rel) {
 }
 
 function Get-SkillCount ([hashtable]$src) {
-    return @(Get-SkillNames $vendorDir (Join-Path $src.Repo $src.Path)).Count
+    return @(Get-SkillNames (Get-SourceBase $src) (Join-Path $src.Repo $src.Path)).Count
 }
 
 # --- Что считается доками харнесса -------------------------------------------
@@ -108,7 +115,7 @@ if (Test-Path $scriptsDir) { $numberFiles += @(Get-ChildItem $scriptsDir -Filter
 # --- 1. Число скиллов ---------------------------------------------------------
 Head 'Число скиллов'
 $allNames = @()
-foreach ($src in $vendorSources) { $allNames += @(Get-SkillNames $vendorDir (Join-Path $src.Repo $src.Path)) }
+foreach ($src in $vendorSources) { $allNames += @(Get-SkillNames (Get-SourceBase $src) (Join-Path $src.Repo $src.Path)) }
 $computed = @($allNames | Sort-Object -Unique).Count
 
 $skillsDir = Join-Path $Root '.cline\skills'
