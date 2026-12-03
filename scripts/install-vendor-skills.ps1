@@ -43,7 +43,7 @@ $sources = @(
     @{ Repo = '1c-mcp-toolkit';               Path = 'skills' },           # навыки работы с 1C MCP Toolkit
     @{ Repo = 'product-analyst';              Path = '.' },                # SKILL.md в корне репозитория
     @{ Repo = 'cursor-1c-skills';             Path = 'skills' },           # 120 скиллов, имена с префиксом 1c-*; ВЫИГРЫВАЕТ конфликты
-    @{ Repo = 'skills-harness';               Path = '.'; FromRoot = $true } # свои скиллы харнесса (в git), последний источник
+    @{ Repo = 'skills-harness';               Path = '.'; FromRoot = $true } # свои скиллы харнесса (в git): vanessa-live-run, skd-report-live-run; последний источник
 )
 
 if (-not (Test-Path $vendorDir)) {

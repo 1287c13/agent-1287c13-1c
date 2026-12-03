@@ -8,7 +8,7 @@
 задаче. Дополнительные файлы внутри каталога (`references/`, `scripts/`,
 `*.json`) скилл читает сам по своим инструкциям.
 
-Каталог: `.cline\skills\`. Количество: **207**.
+Каталог: `.cline\skills\`. Количество: **208**.
 
 ## Источники (шесть вендорских наборов и один свой)
 
@@ -20,7 +20,7 @@
 | `va-ai-autotests` (shevchenko-dl) | 1 | `va-scenario-generator` |
 | `1c-mcp-toolkit` (ROCTUP) | 2 | `calling-1c-rest-api-via-curl`, `composing-1c-queries` |
 | `product-analyst` | 1 | `product-analyst` |
-| `skills-harness` (свой) | 1 | `vanessa-live-run` - слои и их подъем, предпосылки прогона, имена элементов формы, обязательные реквизиты, цена итерации |
+| `skills-harness` (свой) | 2 | `vanessa-live-run` - слои и их подъем, предпосылки прогона, имена элементов формы, обязательные реквизиты, цена итерации; `skd-report-live-run` - отчет на СКД: где какое требование реализуется, типы полей и отборы, объединение веток, пустой период, стенд-двойник, прогон из кода и сверка собранного ERF |
 
 Порядок применения - в `scripts\install-vendor-skills.ps1`. Поздний источник
 перекрывает ранний при совпадении имени каталога; cursor-набор идёт последним.
@@ -40,6 +40,7 @@
 | Управляемая форма | `form-compile` / `form-edit` / `form-info` / `form-validate`, `1c-form-*` |
 | Роль | `role-compile` / `role-edit` / `role-validate` |
 | Схема компоновки данных | `skd-compile` / `skd-decompile` / `skd-edit` / `skd-validate` |
+| Отчет на СКД: отборы, типы полей, объединение веток, проверка на данных | `skd-report-live-run` (свой) + `skd-*` и `epf-*` |
 | Макет | `mxl-compile` / `mxl-decompile` / `mxl-validate` |
 | Подсистема | `subsystem-compile` / `subsystem-edit` / `subsystem-validate` |
 | XDTO-пакет | `xdto-compile` / `xdto-edit` / `xdto-validate` |
@@ -62,6 +63,20 @@
 | Составление запросов 1С | `composing-1c-queries` |
 
 Полный перечень: `Get-ChildItem .cline\skills -Directory | Select-Object Name`.
+
+## Реестр по ролям задачи
+
+Роль в задаче задает приоритетный слой и обязательные проверки, а не набор подключаемых
+скиллов (`docs\03-prompt-contract.md`). Таблица ниже - что роль держит под рукой; у своих
+скиллов назван путь, потому что они правятся в этом репозитории (`skills-harness\`).
+
+| Роль | Скиллы-точки входа | Свой скилл роли |
+|------|--------------------|-----------------|
+| разработчик 1С (программист 1С) | `1c-config-router`, `meta-*` / `1c-meta-*`, `form-*` / `1c-form-*`, `role-*`, `skd-*`, `mxl-*`, `subsystem-*`, `xdto-*`, `epf-*` / `erf-*`, `cfe-*`, `db-load-xml` / `db-update`, `1c-bsl-validate`, `1c-code-review`, `composing-1c-queries`, `1c-query-optimization` | `skills-harness\skd-report-live-run\SKILL.md` - отчет на СКД: типы полей и отборы, объединение веток, пустой период, стенд-двойник, прогон из кода, сверка собранного ERF |
+| тестировщик | `va-scenario-generator`, `vanessa-feature-authoring`, `vanessa-project-bootstrap`, `1c-vanessa-steps`, `web-test` | `skills-harness\vanessa-live-run\SKILL.md` - прогон сценария в живой базе, имена элементов формы, цена итерации |
+| аналитик | `1c-config-router`, `meta-info` / `1c-meta-info`, `form-info`, `skd-info`, `1c-bsp-api`, `1c-ssl-patterns`, `zup-hr-api-reference`, `product-analyst` | нет |
+| администратор | `db-list` / `db-create` / `db-dump-xml` / `db-dump-dt` / `db-load-dt` / `db-update`, `db-cfe-admin`, `db-repo`, `web-publish` / `web-unpublish` / `web-stop`, `1c-web-publish` | нет |
+| инженер харнесса | `1c-platform-docs`, `calling-1c-rest-api-via-curl`, `powershell-windows`, `report-issue` | нет: работа идет по `.clinerules\50-harness.md` и `scripts\*` |
 
 ## Слой Gherkin / Vanessa (для задач автотестов)
 

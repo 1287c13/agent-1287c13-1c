@@ -25,7 +25,7 @@ git clone https://github.com/1287c13/agent-1287c13-1c.git C:\_works\1c-ai\agent
 | Часть харнесса | Что это | Кто приводит в действие |
 |----------------|---------|-------------------------|
 | `START.md`, `AGENTS.md`, `.clinerules/` | протокол и постоянные правила агента | Cline читает их сам в начале каждой сессии |
-| `.cline/skills/` | 207 скиллов из шести вендорских наборов и своего (`skills-harness/`) | агент: `scripts/install-vendor-skills.ps1` |
+| `.cline/skills/` | 208 скиллов из шести вендорских наборов и своего (`skills-harness/`) | агент: `scripts/install-vendor-skills.ps1` |
 | `.cline/cline_mcp_settings.json` | три MCP-сервера: `1c-toolkit` (живая база), `1c-code-index` (поиск по выгрузке), `1c-platform-help` (справка API платформы) | лежит в git, читается Cline |
 | `.v8-project.json` | базы 1С и путь к платформе | заполнен, правится под себя |
 | `integration/`, `deploy/` | внешняя интеграция: сервер очереди, страница задач, WSGI для хостинга, watcher, обёртки запуска | ставит `deploy\install-local.ps1` (шаг 11); в работе - `scripts\start-watcher.ps1` (watcher очереди) |
@@ -158,7 +158,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-mcp.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-vendor-skills.ps1
 ```
 
-Собирает `.cline\skills\` из `skills-vendor\*` и `skills-harness\` - плоский каталог из 207 скиллов - и проверяет `name:` в frontmatter каждого `SKILL.md`. Каталог пересобирается целиком: правки, сделанные прямо в `.cline\skills\`, теряются.
+Собирает `.cline\skills\` из `skills-vendor\*` и `skills-harness\` - плоский каталог из 208 скиллов - и проверяет `name:` в frontmatter каждого `SKILL.md`. Каталог пересобирается целиком: правки, сделанные прямо в `.cline\skills\`, теряются.
 
 ### Шаг 5. Подключение MCP
 
@@ -480,7 +480,7 @@ watcher уже работает, второй процесс не поднима
 | `START.md` | протокол работы агента (читается всегда) |
 | `AGENTS.md` | краткая выжимка контракта |
 | `.clinerules/` | постоянные правила Cline (контракт, MCP и скиллы, специфика 1С, проверка, грабли и уроки, работа по харнессу) |
-| `.cline/skills/` | 207 скиллов из шести вендорских наборов и своего `skills-harness/` (собираются скриптом) |
+| `.cline/skills/` | 208 скиллов из шести вендорских наборов и своего `skills-harness/` (собираются скриптом) |
 | `.cline/cline_mcp_settings.json` | конфигурация MCP-серверов (в git; пути абсолютные - см. шаг 1) |
 | `.cline/mcp/` | бинарники MCP-серверов, по папке на сервер: `1c-mcp-toolkit`, `code-index-mcp`, `bsl-platform-help-context` (третья появляется после сборки venv). Не в git, ставится `install-mcp.ps1` |
 | `.cline/mcp/code-index-mcp/home/daemon.toml` | какие каталоги индексирует `1c-code-index` (создаёт `enable-mcp.ps1`) |

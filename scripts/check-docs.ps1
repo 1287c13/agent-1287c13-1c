@@ -70,7 +70,7 @@ $vendorSources = @(
     @{ Repo = '1c-mcp-toolkit';   Path = 'skills';         Doc = 2 },
     @{ Repo = 'product-analyst';  Path = '.';              Doc = 1 },
     @{ Repo = 'cursor-1c-skills'; Path = 'skills';         Doc = 120 },
-    @{ Repo = 'skills-harness';   Path = '.';              Doc = 1; FromRoot = $true }
+    @{ Repo = 'skills-harness';   Path = '.';              Doc = 2; FromRoot = $true }
 )
 $vendorDir = Join-Path $Root 'skills-vendor'
 
