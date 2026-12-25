@@ -34,6 +34,15 @@
       "type": "file",
       "path": "C:\\Users\\art8k\\OneDrive\\Документы\\1C\\DemoERPUH",
       "aliases": ["erp", "ерп"]
+    },
+    {
+      "id": "agent",
+      "name": "ЕИС (агентское)",
+      "type": "file",
+      "path": "C:\\_works\\_p\\агентское\\база",
+      "user": "admin",
+      "password": "",
+      "aliases": ["агентское", "агентская", "агент", "еис", "ЕИС"]
     }
   ]
 }
